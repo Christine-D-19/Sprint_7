@@ -1,30 +1,15 @@
 import pytest
 from api.courier_client import CourierClient
-from api.orders_client import OrdersClient
 from data.urls import BASE_URL
-from data.courier_data import generate_courier_payload
+from helpers.courier_helpers import create_courier_and_get_id
 
 
 @pytest.fixture
-def courier_client():
-    return CourierClient(BASE_URL)
+def new_courier():
 
+    client = CourierClient(BASE_URL)
+    created = create_courier_and_get_id(client)
 
-@pytest.fixture
-def orders_client():
-    return OrdersClient(BASE_URL)
+    yield created 
 
-
-@pytest.fixture
-def new_courier(courier_client):
-    payload = generate_courier_payload()
-    courier_client.create_courier(payload)
-
-    yield payload
-
-    login_payload = {"login": payload["login"], "password": payload["password"]}
-    login_resp = courier_client.login_courier(login_payload)
-    if login_resp.status_code == 200:
-        courier_id = login_resp.json().get("id")
-        if courier_id:
-            courier_client.delete_courier(courier_id)
+    client.delete_courier(created["id"])

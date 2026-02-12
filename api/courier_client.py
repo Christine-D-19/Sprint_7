@@ -7,12 +7,11 @@ class CourierClient(BaseClient):
 
     @allure.step("Создать курьера")
     def create_courier(self, payload: dict):
-
-        return self.request("POST", COURIER_CREATE, data=payload)
+        return self.request("POST", COURIER_CREATE, json=payload)
 
     @allure.step("Логин курьера")
     def login_courier(self, payload: dict):
-        return self.request("POST", COURIER_LOGIN, data=payload)
+        return self.request("POST", COURIER_LOGIN, json=payload)
 
     @allure.step("Удалить курьера")
     def delete_courier(self, courier_id: int):
